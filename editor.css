@@ -1,0 +1,51 @@
+.pdf-text-hit {
+  position: absolute;
+  z-index: 6;
+  border-radius: 2px;
+  cursor: text;
+  transition: background-color 120ms ease, outline-color 120ms ease;
+}
+
+.page-wrap.editing-text .pdf-text-hit {
+  background: transparent;
+  outline: 1px solid transparent;
+}
+
+.page-wrap.editing-text .pdf-text-hit:hover {
+  background: rgba(50, 107, 255, 0.06);
+  outline-color: #326bff;
+}
+
+.inline-editor {
+  position: absolute;
+  z-index: 20;
+  box-sizing: border-box;
+  min-width: 100px;
+  padding: 2px 4px;
+  overflow: visible;
+  border: 2px solid #326bff;
+  border-radius: 3px;
+  outline: none;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(50, 107, 255, 0.14);
+  font-family: Arial, sans-serif;
+  line-height: 1.2;
+  white-space: pre;
+  pointer-events: auto;
+}
+
+.replace-element { background: #fff; }
+.whiteout-element { position: absolute; background: #fff; pointer-events: auto; cursor: move; }
+
+.mask-element {
+  position: absolute;
+  z-index: 7;
+  display: block;
+  box-sizing: border-box;
+  background: #fff;
+  pointer-events: none;
+}
+
+.text-element {
+  z-index: 8;
+}

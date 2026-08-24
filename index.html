@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Paperly — PDF Editor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="editor.css" />
+    <link rel="stylesheet" href="professional-shell.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Paperly home"><span class="brand-mark">P</span><span>paperly</span></a>
+        <div class="file-pill" id="filePill"><span class="dot"></span><span id="fileName">No document open</span></div>
+        <div class="top-actions">
+          <button class="icon-button" id="undoBtn" title="Undo" disabled>↶</button>
+          <button class="icon-button" id="redoBtn" title="Redo" disabled>↷</button>
+          <button class="save-button" id="saveBtn" disabled><span>↓</span> Export PDF</button>
+        </div>
+      </header>
+
+      <nav class="menu-bar" aria-label="Application menu"><button class="menu-button">File</button><button class="menu-button">Edit</button><button class="menu-button">View</button><button class="menu-button">Document</button><button class="menu-button">Tools</button><button class="menu-button">Help</button></nav>
+      <div class="command-toolbar" role="toolbar" aria-label="Document commands">
+        <div class="command-group"><button class="command-btn primary" data-command="open"><span class="command-icon">＋</span><span class="label">Open</span></button><button class="command-btn" data-command="save"><span class="command-icon">⌄</span><span class="label">Save As</span></button><button class="command-btn" data-command="print"><span class="command-icon">▣</span><span class="label">Print</span></button></div>
+        <div class="command-group"><button class="command-btn" data-command="undo">↶ <span class="label">Undo</span></button><button class="command-btn" data-command="redo">↷ <span class="label">Redo</span></button></div>
+        <div class="command-group"><button class="command-btn" data-command="fitWidth">↔ <span class="label">Fit width</span></button><button class="command-btn" data-command="fitPage">▱ <span class="label">Fit page</span></button><button class="command-btn" data-command="rotate">↻ <span class="label">Rotate</span></button></div>
+        <div class="command-group"><button class="command-btn" data-command="search">⌕ <span class="label">Search</span></button><button class="command-btn" data-command="fullscreen">⛶ <span class="label">Full screen</span></button><button class="command-btn" data-command="palette">⌘ <span class="label">Commands</span></button></div>
+      </div>
+
+      <main class="workspace has-professional-shell">
+        <aside class="sidebar">
+          <button class="open-button" id="openBtn"><span>＋</span> Open PDF</button>
+          <input type="file" id="fileInput" accept="application/pdf" hidden />
+          <nav class="tool-list" aria-label="PDF editing tools">
+            <button class="tool active" data-tool="select"><span class="tool-icon">⌁</span> Select <kbd>V</kbd></button>
+            <button class="tool" data-tool="editText"><span class="tool-icon">✎</span> Edit existing text <kbd>E</kbd></button>
+            <button class="tool" data-tool="text"><span class="tool-icon">T</span> Add text <kbd>T</kbd></button>
+            <button class="tool" data-tool="highlight"><span class="tool-icon highlighter">▰</span> Highlight <kbd>H</kbd></button>
+            <button class="tool" data-tool="draw"><span class="tool-icon">✎</span> Draw <kbd>D</kbd></button>
+            <button class="tool" data-tool="rectangle"><span class="tool-icon">□</span> Shape <kbd>S</kbd></button>
+            <button class="tool" data-tool="whiteout"><span class="tool-icon">▣</span> Whiteout <kbd>W</kbd></button>
+          </nav>
+          <div class="sidebar-bottom">
+            <div class="page-actions-label">PAGE TOOLS</div>
+            <button class="page-tool" id="rotateBtn">↻ Rotate current page</button>
+            <button class="page-tool" id="deleteBtn">⌫ Delete current page</button>
+            <button class="page-tool" id="duplicateBtn">▣ Duplicate current page</button>
+          </div>
+        </aside>
+
+        <section class="thumbnails" id="thumbnailPane">
+          <div class="pages-title">PAGES <span id="pageCount">0</span></div>
+          <div id="thumbnailList" class="thumbnail-list"></div>
+        </section>
+
+        <section class="canvas-area" id="canvasArea">
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">▱</div>
+            <h1>Edit PDFs without the clutter.</h1>
+            <p>Open a document to add notes, highlights, drawings and more.</p>
+            <button class="open-button large" id="emptyOpenBtn">Open a PDF <span>→</span></button>
+            <span class="drop-copy">or drop a file anywhere here</span>
+          </div>
+          <div class="editor-stage hidden" id="editorStage">
+            <div class="stage-toolbar">
+              <span id="pageLabel">Page 1</span>
+              <div class="zoom-controls"><button id="zoomOut">−</button><span id="zoomValue">100%</span><button id="zoomIn">+</button></div>
+            </div>
+            <div class="page-wrap" id="pageWrap">
+              <canvas id="pdfCanvas"></canvas>
+              <canvas id="drawCanvas"></canvas>
+              <div id="overlayLayer" class="overlay-layer"></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="properties" id="properties">
+          <div class="properties-heading">PROPERTIES</div>
+          <div id="noSelection" class="properties-empty">Select an element to change its properties.</div>
+          <div id="stylePanel" class="hidden">
+            <label>Color <span class="color-row"><input type="color" id="colorInput" value="#18253d" /><span id="colorHex">#18253D</span></span></label>
+            <label id="sizeLabel">Size <span class="value" id="sizeValue">18 px</span><input id="sizeInput" type="range" min="8" max="72" value="18" /></label>
+            <label id="opacityLabel">Opacity <span class="value" id="opacityValue">100%</span><input id="opacityInput" type="range" min="10" max="100" value="100" /></label>
+            <button class="remove-element" id="removeElement">Remove element</button>
+          </div>
+        </aside>
+      </main>
+      <section class="search-panel hidden" id="searchPanel" aria-label="Search document"><div class="search-head"><input id="searchInput" type="search" placeholder="Find in document…" aria-label="Search text"/><button class="search-close" id="searchClose" aria-label="Close search">×</button></div><div class="search-options"><label><input type="checkbox" id="searchCase"/> Match case</label><label><input type="checkbox" id="searchWhole"/> Whole word</label></div><div class="search-results" id="searchResults"><div class="search-empty">Open a PDF and enter a search term.</div></div></section>
+      <section class="command-palette hidden" id="commandPalette" aria-label="Command palette"><div class="palette-box"><input class="palette-input" id="paletteInput" placeholder="Type a command…" aria-label="Command search"/><div class="palette-results" id="paletteResults"></div></div></section>
+      <footer class="status-bar"><span id="statusPage">No document</span><span id="statusZoom">100%</span><span id="statusSize">—</span><span id="statusOcr">OCR: Not analyzed</span><span class="status-save" id="statusSave">No changes</span></footer>
+      <div class="toast" id="toast"></div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
+    <script src="app.js"></script>
+    <script src="workspace.js"></script>
+  </body>
+</html>
